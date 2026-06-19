@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respark · Cosmic Dashboard Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base-1:#0A0706;--base-2:#160C08;--card:#140C09;--card-2:#1d1109;
+    --primary:#FF7A1A;--secondary:#FFB547;--accent:#E63419;
+    --text:#FBF1EA;--text-soft:#C9B3A6;--line:rgba(255,122,26,0.20);
+    --grad:linear-gradient(135deg,var(--accent),var(--primary),var(--secondary));
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--base-1);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .4s}
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.4;animation:tw 4s infinite ease-in-out}
+  @keyframes tw{0%,100%{opacity:.15}50%{opacity:.7}}
+  .orb{position:fixed;border-radius:50%;filter:blur(85px);opacity:.25;z-index:0;pointer-events:none;transition:background .4s}
+  .orb1{width:440px;height:440px;background:var(--primary);top:-130px;left:-140px}
+  .orb2{width:380px;height:380px;background:var(--accent);bottom:-130px;right:-110px}
+  .wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:0 22px 90px}
+
+  .ticker{position:relative;z-index:3;background:var(--grad);overflow:hidden;white-space:nowrap;padding:9px 0;transition:background .4s}
+  .ticker span{display:inline-block;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;color:#160C08;text-transform:uppercase;animation:slide 38s linear infinite;font-weight:700}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .hero{text-align:center;padding:54px 0 30px}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:5px;text-transform:uppercase;color:var(--primary);margin-bottom:16px}
+  .hero h1{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-1.2px;font-size:clamp(34px,6vw,58px);line-height:1.04}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{max-width:580px;margin:18px auto 0;color:var(--text-soft);font-size:16px}
+  .coachtag{display:inline-block;margin-top:18px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--secondary);border:1px solid var(--line);border-radius:30px;padding:8px 16px}
+
+  .progress{display:flex;gap:8px;justify-content:center;margin:30px 0 8px;flex-wrap:wrap}
+  .progress .dot{width:34px;height:4px;border-radius:4px;background:var(--line);transition:.3s}
+  .progress .dot.done{background:var(--secondary)}
+  .progress .dot.cur{background:var(--grad)}
+  .step-label{text-align:center;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-soft);margin-bottom:26px}
+
+  .step{display:none;animation:fade .4s ease}
+  .step.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .card{background:linear-gradient(160deg,var(--card),var(--card-2));border:1px solid var(--line);border-radius:22px;padding:30px;margin-bottom:18px}
+  .card h2{font-family:'Sora',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.4px;margin-bottom:4px}
+  .card .sub{color:var(--text-soft);font-size:14.5px;margin-bottom:22px}
+
+  label.fl{display:block;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--primary);margin:18px 0 8px}
+  label.fl:first-of-type{margin-top:0}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;background:rgba(8,5,4,.7);border:1px solid var(--line);border-radius:12px;color:var(--text);
+    padding:13px 15px;font-family:'DM Sans',sans-serif;font-size:15px;transition:.2s}
+  textarea{min-height:80px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px rgba(255,181,71,.14)}
+  .hint{font-size:12.5px;color:var(--text-soft);margin-top:6px;opacity:.85}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:560px){.two,.three{grid-template-columns:1fr}}
+
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .seg button{flex:1;min-width:110px;background:rgba(255,122,26,.07);border:1px solid var(--line);color:var(--text-soft);font-family:'DM Sans';font-size:14px;padding:12px;border-radius:12px;cursor:pointer;transition:.2s}
+  .seg button:hover{color:var(--text);border-color:var(--primary)}
+  .seg button.on{background:var(--grad);color:#160C08;font-weight:700;border-color:transparent}
+
+  .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .preset{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.2s;background:rgba(8,5,4,.5)}
+  .preset:hover{transform:translateY(-2px)}
+  .preset.on{border-color:var(--secondary);box-shadow:0 0 0 2px rgba(255,181,71,.28)}
+  .preset .swatches{display:flex;gap:6px;margin-bottom:9px}
+  .preset .sw{width:100%;height:26px;border-radius:7px}
+  .preset .pn{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text)}
+
+  .pickrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+  @media(max-width:560px){.pickrow{grid-template-columns:1fr}}
+  .pick{text-align:center}
+  .pick label{display:block;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-soft);margin-bottom:8px}
+  .pick input[type=color]{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;padding:4px}
+
+  .preview{margin-top:22px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .preview .pv-bar{background:var(--grad);height:8px}
+  .preview .pv-body{background:linear-gradient(160deg,var(--card),var(--card-2));padding:20px}
+  .preview .pv-eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+  .preview .pv-h{font-family:'Sora';font-weight:800;font-size:22px;line-height:1.1}
+  .preview .pv-h em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .preview .pv-chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .preview .pv-chip{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 11px;border-radius:20px;border:1px solid var(--line);color:var(--text-soft)}
+  .preview .pv-chip.fill{background:var(--secondary);color:#160C08;border-color:transparent;font-weight:700}
+
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+  .btn{border:none;border-radius:40px;padding:15px 32px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:.25s}
+  .btn.next{background:var(--grad);color:#160C08;flex:1}
+  .btn.next:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(230,52,25,.4)}
+  .btn.back{background:rgba(255,122,26,.08);border:1px solid var(--line);color:var(--text-soft)}
+  .btn.back:hover{color:var(--text)}
+  .btn.full{width:100%}
+
+  .promptbox{background:rgba(4,2,2,.8);border:1px solid var(--secondary);border-radius:16px;padding:20px;max-height:440px;overflow:auto;font-family:'Space Mono',monospace;font-size:12.5px;line-height:1.7;color:var(--text-soft);white-space:pre-wrap;word-break:break-word}
+  .copybar{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .copied{font-family:'Space Mono',monospace;font-size:11px;color:var(--secondary);letter-spacing:1px;align-self:center;opacity:0;transition:.3s}
+  .copied.show{opacity:1}
+  .howto{background:rgba(230,52,25,.08);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;margin-top:18px;font-size:14px;color:var(--text-soft)}
+  .howto b{color:var(--text)}
+  .howto ol{margin:8px 0 0 18px}
+  .howto li{margin-bottom:5px}
+
+  footer{text-align:center;margin-top:46px;color:var(--text-soft);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="ticker"><span id="tick"></span></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">🔥 RESPARK ✦ Coaching Intake</div>
+    <h1>The Cosmic <em>Dashboard</em> Builder</h1>
+    <p>Fill in your client's chart and Human Design as you go through it together on the call. At the end you'll get a custom prompt that builds their personalized monthly forecast dashboard — branded, premium, and ready to deliver.</p>
+    <div class="coachtag">Helping high achievers remember their spark</div>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="step-label" id="stepLabel"></div>
+
+  <!-- STEP 1: CLIENT -->
+  <div class="step on" data-step="0">
+    <div class="card">
+      <h2>Your Client</h2>
+      <div class="sub">Who is this dashboard for, and what's alive for them right now?</div>
+      <label class="fl">Client first name</label>
+      <input type="text" id="f_name" placeholder="e.g. Jordan">
+      <label class="fl">What do they most want this month's dashboard to help with?</label>
+      <textarea id="f_intent" placeholder="e.g. Reigniting motivation, launching a new offer, getting visible, protecting their energy, making a big decision..."></textarea>
+      <label class="fl">Where are they in their journey? (a sentence of context)</label>
+      <textarea id="f_context" placeholder="e.g. Successful but burnt out, scaling fast, in a pivot, rebuilding after a hard year..."></textarea>
+    </div>
+    <div class="nav"><button class="btn next full" onclick="go(1)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 2: HUMAN DESIGN -->
+  <div class="step" data-step="1">
+    <div class="card">
+      <h2>Human Design</h2>
+      <div class="sub">Enter exactly what their chart shows — this dashboard uses your data, it won't calculate anything.</div>
+      <div class="two">
+        <div>
+          <label class="fl">Type</label>
+          <select id="f_hdtype">
+            <option value="">Select…</option>
+            <option>Generator</option><option>Manifesting Generator</option>
+            <option>Projector</option><option>Manifestor</option><option>Reflector</option>
+          </select>
+        </div>
+        <div><label class="fl">Profile</label><input type="text" id="f_profile" placeholder="e.g. 4/6"></div>
+      </div>
+      <div class="two">
+        <div><label class="fl">Authority</label><input type="text" id="f_authority" placeholder="e.g. Sacral, Emotional, Self-Projected…"></div>
+        <div><label class="fl">Definition</label><input type="text" id="f_definition" placeholder="e.g. Single, Split, Triple Split…"></div>
+      </div>
+      <label class="fl">Defined centers</label>
+      <input type="text" id="f_defined" placeholder="e.g. Throat, G-center, Sacral, Spleen">
+      <label class="fl">Undefined / open centers</label>
+      <input type="text" id="f_undefined" placeholder="e.g. Root, Head, Ajna, Heart">
+      <label class="fl">Signature gates &amp; channels</label>
+      <textarea id="f_gates" placeholder="e.g. Gates 45 & 12 in the Throat, Gate 15 in the G-center, Channel of Openness (12-22)..."></textarea>
+      <label class="fl">Incarnation Cross (optional)</label>
+      <input type="text" id="f_cross" placeholder="e.g. Right Angle Cross of Eden">
+      <div class="two">
+        <div><label class="fl">Signature</label><input type="text" id="f_signature" placeholder="e.g. Satisfaction, Success, Peace…"></div>
+        <div><label class="fl">Not-Self theme</label><input type="text" id="f_notself" placeholder="e.g. Frustration, Bitterness, Anger…"></div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(0)">← Back</button><button class="btn next" onclick="go(2)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 3: ASTROLOGY -->
+  <div class="step" data-step="2">
+    <div class="card">
+      <h2>Astrology</h2>
+      <div class="sub">Pull their natal chart and enter the placements that matter. The more you add, the sharper the forecast.</div>
+      <div class="three">
+        <div><label class="fl">Sun</label><input type="text" id="f_sun" placeholder="e.g. Gemini, 8th"></div>
+        <div><label class="fl">Moon</label><input type="text" id="f_moon" placeholder="e.g. Pisces, 6th"></div>
+        <div><label class="fl">Rising</label><input type="text" id="f_rising" placeholder="e.g. Capricorn"></div>
+      </div>
+      <label class="fl">Key house placements</label>
+      <textarea id="f_houses" placeholder="e.g. Sun & Mercury in 8th house, Jupiter & MC in 10th, Venus & Vertex in 7th (Aries), Pluto & Lilith in 2nd (Scorpio), Uranus in 4th..."></textarea>
+      <label class="fl">Significant natal aspects</label>
+      <textarea id="f_aspects" placeholder="e.g. MC conjunct Jupiter, Venus square Neptune, Moon trine Saturn..."></textarea>
+      <label class="fl">Anything else worth weaving in (nodes, chart ruler, dominant element, notes)</label>
+      <textarea id="f_notes" placeholder="e.g. North Node in Leo, fire-dominant, chart ruler Saturn in Capricorn..."></textarea>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(1)">← Back</button><button class="btn next" onclick="go(3)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 4: BUSINESS / LIFE -->
+  <div class="step" data-step="3">
+    <div class="card">
+      <h2>Business &amp; Life Focus</h2>
+      <div class="sub">This grounds the Business, Wealth, and Patterns layers in their real world.</div>
+      <label class="fl">What are they building or focused on right now?</label>
+      <textarea id="f_business" placeholder="e.g. Scaling a consultancy, launching a mastermind, growing a personal brand, leading a team..."></textarea>
+      <label class="fl">How do they naturally sell, lead, or attract?</label>
+      <textarea id="f_selling" placeholder="e.g. Through relationships and referrals, speaking, content, premium 1:1, paid ads..."></textarea>
+      <label class="fl">Where do they get stuck, drained, or off-spark?</label>
+      <textarea id="f_blocks" placeholder="e.g. Over-giving, undercharging, pushing through exhaustion, chasing instead of waiting, perfectionism..."></textarea>
+      <label class="fl">Personal &amp; relationship context (optional)</label>
+      <textarea id="f_personal" placeholder="e.g. Married 8 yrs, two kids; craving more time for health & creativity; navigating a tense business partnership; recently single and dating again..."></textarea>
+      <div class="hint">Used to ground the Personal and Relationships forecasts so they feel specific, not generic.</div>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(2)">← Back</button><button class="btn next" onclick="go(4)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 5: MONTH -->
+  <div class="step" data-step="4">
+    <div class="card">
+      <h2>Which Month?</h2>
+      <div class="sub">The dashboard maps that month's real transits onto their chart.</div>
+      <div class="two">
+        <div>
+          <label class="fl">Month</label>
+          <select id="f_month">
+            <option>January</option><option>February</option><option>March</option><option>April</option>
+            <option>May</option><option selected>June</option><option>July</option><option>August</option>
+            <option>September</option><option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+        <div><label class="fl">Year</label><input type="number" id="f_year" value="2026" min="2024" max="2035"></div>
+      </div>
+      <label class="fl">Verified transits &amp; key dates</label>
+      <textarea id="f_transits" placeholder="Paste the month's actual dates so the calendar is built from your data, not estimated. One per line, e.g.:&#10;Jun 14 — New Moon in Gemini (their 9th house)&#10;Jun 19 — Sun enters Cancer&#10;Jun 25 — Mars enters Leo&#10;Jun 29 — Full Moon in Capricorn (their 4th, conjunct natal Uranus)" style="min-height:150px"></textarea>
+      <div class="hint">Pulled from your ephemeris. Claude will build the transit calendar and Best Days from exactly these dates.</div>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(3)">← Back</button><button class="btn next" onclick="go(5)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 6: COLORS -->
+  <div class="step" data-step="5">
+    <div class="card">
+      <h2>Personalize the Colors</h2>
+      <div class="sub">Defaults to the Respark fire palette. Adjust per client if you like.</div>
+      <div class="presets" id="presets"></div>
+      <label class="fl">Or fine-tune your own</label>
+      <div class="pickrow">
+        <div class="pick"><label>Primary</label><input type="color" id="c_primary" value="#FF7A1A"></div>
+        <div class="pick"><label>Secondary</label><input type="color" id="c_secondary" value="#FFB547"></div>
+        <div class="pick"><label>Accent</label><input type="color" id="c_accent" value="#E63419"></div>
+      </div>
+      <label class="fl">Base mood</label>
+      <div class="seg" id="moodSeg">
+        <button class="on" data-mood="dark">🔥 Spark on Black</button>
+        <button data-mood="light">🤍 Warm Light</button>
+      </div>
+
+      <div class="preview">
+        <div class="pv-bar"></div>
+        <div class="pv-body">
+          <div class="pv-eyebrow">🔥 Their Forecast 🔥</div>
+          <div class="pv-h">The Month They <em>Reignite</em> Their Spark</div>
+          <div class="pv-chips">
+            <span class="pv-chip fill">Lit Up</span>
+            <span class="pv-chip">Recognition</span>
+            <span class="pv-chip">Speak Up</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn back" onclick="go(4)">← Back</button><button class="btn next" onclick="generate()">Build Their Prompt 🔥</button></div>
+  </div>
+
+  <!-- STEP 7: RESULT -->
+  <div class="step" data-step="6">
+    <div class="card">
+      <h2>Their Dashboard Prompt Is Ready</h2>
+      <div class="sub">Copy this into a new Claude conversation to generate the finished dashboard.</div>
+      <div class="promptbox" id="promptOut"></div>
+      <div class="copybar">
+        <button class="btn next" onclick="copyPrompt()">📋 Copy Prompt</button>
+        <button class="btn back" onclick="go(5)">← Edit Answers</button>
+        <span class="copied" id="copied">✓ Copied to clipboard</span>
+      </div>
+      <div class="howto">
+        <b>How to deliver it:</b>
+        <ol>
+          <li>Open a <b>new Claude conversation</b> for this client.</li>
+          <li>Paste the prompt above and send it.</li>
+          <li>Claude returns a finished dashboard artifact — review the content, tweak any wording to your voice.</li>
+          <li>Deliver the HTML file (or embed it in GoHighLevel) as part of their Respark package.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <footer>🔥 RESPARK ✦ HELPING HIGH ACHIEVERS REMEMBER THEIR SPARK</footer>
+</div>
+
+<script>
+/* ---------- stars + ticker ---------- */
+(function(){const s=document.getElementById('stars');for(let i=0;i<120;i++){const d=document.createElement('div');d.className='star';const sz=Math.random()*2+1;d.style.width=d.style.height=sz+'px';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=Math.random()*4+'s';s.appendChild(d);}})();
+document.getElementById('tick').textContent=('🔥 RESPARK ✦ REMEMBER YOUR SPARK ✦ READ YOUR SKY, RUN YOUR LIFE ').repeat(4);
+
+/* ---------- steps ---------- */
+const STEP_LABELS=['Client','Human Design','Astrology','Business & Life','The Month','Colors','The Prompt'];
+const TOTAL=7;let cur=0;
+function renderProgress(){const p=document.getElementById('progress');p.innerHTML='';for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot'+(i<cur?' done':i===cur?' cur':'');p.appendChild(d);}document.getElementById('stepLabel').textContent='Step '+(cur+1)+' of '+TOTAL+' · '+STEP_LABELS[cur];}
+function go(n){document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));document.querySelector('.step[data-step="'+n+'"]').classList.add('on');cur=n;renderProgress();window.scrollTo({top:0,behavior:'smooth'});}
+renderProgress();
+
+/* ---------- color presets ---------- */
+const PRESETS=[
+  {n:'Ember',p:'#FF7A1A',s:'#FFB547',a:'#E63419'},
+  {n:'Molten',p:'#FF5722',s:'#FF9E40',a:'#C2185B'},
+  {n:'Solar Flare',p:'#FFA000',s:'#FFD54F',a:'#FF5722'},
+  {n:'Phoenix',p:'#FF6B3D',s:'#FFC15E',a:'#D81E5B'},
+  {n:'Copper Dusk',p:'#D98E5A',s:'#E8B04F',a:'#A6402B'},
+  {n:'Crimson Spark',p:'#E63419',s:'#FF8C42',a:'#FFD23F'},
+];
+(function buildPresets(){const c=document.getElementById('presets');PRESETS.forEach((pr,i)=>{const el=document.createElement('div');el.className='preset'+(i===0?' on':'');el.innerHTML='<div class="swatches"><div class="sw" style="background:'+pr.p+'"></div><div class="sw" style="background:'+pr.s+'"></div><div class="sw" style="background:'+pr.a+'"></div></div><div class="pn">'+pr.n+'</div>';el.onclick=()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('on'));el.classList.add('on');document.getElementById('c_primary').value=pr.p;document.getElementById('c_secondary').value=pr.s;document.getElementById('c_accent').value=pr.a;applyColors();};c.appendChild(el);});})();
+
+let mood='dark';
+document.getElementById('moodSeg').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;[...e.target.parentElement.children].forEach(b=>b.classList.remove('on'));e.target.classList.add('on');mood=e.target.dataset.mood;applyColors();});
+
+function applyColors(){
+  const p=document.getElementById('c_primary').value;
+  const s=document.getElementById('c_secondary').value;
+  const a=document.getElementById('c_accent').value;
+  const r=document.documentElement.style;
+  r.setProperty('--primary',p);r.setProperty('--secondary',s);r.setProperty('--accent',a);
+  if(mood==='light'){
+    r.setProperty('--base-1','#FBF6F1');r.setProperty('--base-2','#F3E9E0');
+    r.setProperty('--card','#ffffff');r.setProperty('--card-2','#faf3ec');
+    r.setProperty('--text','#2A1A12');r.setProperty('--text-soft','#7A6354');
+    r.setProperty('--line','rgba(200,110,40,0.20)');
+  }else{
+    r.setProperty('--base-1','#0A0706');r.setProperty('--base-2','#160C08');
+    r.setProperty('--card','#140C09');r.setProperty('--card-2','#1d1109');
+    r.setProperty('--text','#FBF1EA');r.setProperty('--text-soft','#C9B3A6');
+    r.setProperty('--line','rgba(255,122,26,0.20)');
+  }
+}
+['c_primary','c_secondary','c_accent'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('on'));applyColors();}));
+
+/* ---------- gather + generate ---------- */
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+
+function gather(){
+  return {
+    name:val('f_name')||'the client',intent:val('f_intent'),context:val('f_context'),
+    hdtype:val('f_hdtype'),profile:val('f_profile'),authority:val('f_authority'),definition:val('f_definition'),
+    defined:val('f_defined'),undefined:val('f_undefined'),gates:val('f_gates'),cross:val('f_cross'),
+    signature:val('f_signature'),notself:val('f_notself'),
+    sun:val('f_sun'),moon:val('f_moon'),rising:val('f_rising'),houses:val('f_houses'),aspects:val('f_aspects'),notes:val('f_notes'),
+    business:val('f_business'),selling:val('f_selling'),blocks:val('f_blocks'),personal:val('f_personal'),
+    month:val('f_month'),year:val('f_year'),transits:val('f_transits'),
+    primary:val('c_primary'),secondary:val('c_secondary'),accent:val('c_accent'),mood:mood
+  };
+}
+function line(label,v){return v?('- '+label+': '+v+'\n'):'';}
+
+function buildPrompt(d){
+  const period=d.month+' '+d.year;
+  const hd=
+    line('Type',d.hdtype)+line('Profile',d.profile)+line('Authority',d.authority)+line('Definition',d.definition)+
+    line('Defined centers',d.defined)+line('Undefined/open centers',d.undefined)+line('Signature gates & channels',d.gates)+
+    line('Incarnation Cross',d.cross)+line('Signature',d.signature)+line('Not-Self theme',d.notself);
+  const astro=
+    line('Sun',d.sun)+line('Moon',d.moon)+line('Rising',d.rising)+line('Key house placements',d.houses)+
+    line('Significant aspects',d.aspects)+line('Other notes',d.notes);
+
+  return `You are an expert astrologer + Human Design analyst + front-end designer. Build me a single, self-contained, premium HTML file: a personalized monthly cosmic dashboard for ${period}.
+
+This is a white-labeled, done-for-them deliverable for a high-ticket coaching client of RESPARK — a coaching community that helps high achievers remember their spark. Voice: warm, grounded, authoritative, energizing. Never mention the building process or that an AI made it. Footer should read: "🔥 RESPARK ✦ HELPING HIGH ACHIEVERS REMEMBER THEIR SPARK".
+
+IMPORTANT: Use the chart data exactly as given below — do NOT recalculate or second-guess it. I pulled it from their real chart. Your job is to interpret it for ${period} and turn it into practical guidance.
+
+=== THE CLIENT ===
+- Name: ${d.name}
+- What they most want help with this month: ${d.intent||'(general guidance)'}
+- Where they are in their journey: ${d.context||'(use the chart + business notes)'}
+
+=== HUMAN DESIGN (use exactly) ===
+${hd||'- (none provided — keep HD references light)\n'}
+=== ASTROLOGY (use exactly) ===
+${astro||'- (none provided — keep astrology references light)\n'}
+=== THEIR BUSINESS & LIFE (ground the guidance in this) ===
+- Building / focused on: ${d.business||'(infer from chart)'}
+- Natural selling / leadership / attraction style: ${d.selling||'(infer from design)'}
+- Where they get stuck or off-spark: ${d.blocks||'(infer from design)'}
+- Personal & relationship context: ${d.personal||'(infer from chart — keep personal/relationship guidance grounded in their placements)'}
+
+=== THE FORECAST CONTENT (you derive this for ${period}) ===
+${d.transits?`VERIFIED TRANSITS & KEY DATES (use these EXACT dates — do not change, add, or estimate any; build the Transit Calendar, Best Days, and Timing Map directly from this list):
+${d.transits}
+
+`:''}Map the real ${period} transits${d.transits?' from the verified list above':' (Sun/Moon sign ingresses, New & Full Moons with dates, major planet movements)'} onto their natal placements and Human Design gates/centers above. For each, translate it into plain, practical, life-and-business guidance — never just "what's happening," always "what to do about it." Tie gate activations to their defined/undefined centers and decision-making authority. Frame everything through the Respark lens of reigniting energy and remembering their spark.
+
+Give them a COMPLETE view of their month across three life areas — do not over-index on business. Treat Business & Money, Personal & Inner Life, and Love & Relationships as equally important, each rooted in the relevant houses/placements/gates (e.g. business → 2nd/6th/10th houses; personal → 1st/4th/6th/12th, Moon, rising; relationships → 5th/7th/8th houses, Venus, Mars). Use the personal & relationship context above to make these specific, not generic.
+
+=== EXACT STRUCTURE TO BUILD (match this layout) ===
+1. A scrolling top TICKER bar.
+2. HERO homepage: eyebrow with the month, a big headline with one word gradient-highlighted that names the month's theme, a one-line design summary (type, profile, authority, definition), a 3-5 sentence essence paragraph, and a row of 4 "vibe" cards: Overall Energy, Money Climate, Best Move, Watch For.
+3. Sticky TAB NAV switching between panels.
+4. Panel "The 6 Layers": six expandable accordion cards, each with an icon, a "Layer N" tag, a title, 2 paragraphs, and a highlighted "pull" callout. The six layers: (1) Internal Landscape, (2) External Landscape, (3) Business Focus, (4) Wealth & Abundance, (5) Patterns & Sidetracks, (6) Timing Map. Add filter pills (All / Money / Visibility / Launching / Rest / Relationships) that show/hide layers by tag. Below the layers, a "Top 3 Most Important Things To Do This Month" card.
+5. Panel "Life in Full": three forecast columns shown SIDE BY SIDE (stacking to one column on mobile) — (a) 💼 Business & Money, (b) 🌱 Personal & Inner Life, (c) ❤️ Love & Relationships. Each column has a one-line headline for the month, a short paragraph of what's unfolding, 2-3 concrete "what to do" bullets, and one "watch for" note. This gives them a complete view of the month at a glance, with business never crowding out the rest.
+6. Panel "Transit Calendar": a real ${period} month grid color-coded — best to act, peak/activation, protect energy. Marked days are tappable and open a modal with that day's transit + what to do. Include a legend and a "key dates" list.
+7. Panel "Best Days": two columns — Best Days To Act and Best Days To Protect Energy — with dates and one-line reasons rooted in their design.
+8. Panel "Wealth Layer": a highlighted hero statement about where money wants to move this month, plus the Wealth & Abundance layer expanded.
+9. Panel "Reflection": three journal prompts with textareas (use in-memory JS state, NOT localStorage) and a Save button.
+10. Footer.
+
+=== DESIGN SYSTEM (Respark brand) ===
+- Fonts: Sora (headings 700-800), DM Sans (body), Space Mono (labels/eyebrows, uppercase, letter-spaced).
+- Base mood: ${d.mood==='light'?'Warm Light (cream backgrounds, dark text)':'Spark on Black (near-black background, warm light text)'}.
+- Color tokens — use as CSS variables throughout:
+  --primary: ${d.primary}
+  --secondary: ${d.secondary}
+  --accent: ${d.accent}
+  Use a gradient of accent→primary→secondary for the headline highlight, ticker, icons, and primary buttons.
+- Add a faint animated starfield and two blurred warm "orbs" (primary + accent) in the background. Use a small 🔥 emoji as a subtle brand accent in the eyebrow/ticker.
+- Rounded cards (18-22px), soft borders, generous spacing, subtle hover lifts. Premium and alive.
+- Fully responsive. No external JS libraries. No localStorage.
+
+Build the complete HTML file now, filled with real, specific ${period} content for this exact chart — no placeholders.`;
+}
+
+function renderPrompt(){document.getElementById('promptOut').textContent=buildPrompt(gather());}
+function generate(){applyColors();go(6);renderPrompt();}
+
+function copyPrompt(){const t=document.getElementById('promptOut').textContent;navigator.clipboard.writeText(t).then(()=>{const c=document.getElementById('copied');c.classList.add('show');setTimeout(()=>c.classList.remove('show'),2200);}).catch(()=>{const r=document.createRange();r.selectNode(document.getElementById('promptOut'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');const c=document.getElementById('copied');c.classList.add('show');setTimeout(()=>c.classList.remove('show'),2200);}catch(e){}sel.removeAllRanges();});}
+
+applyColors();
+</script>
+</body>
+</html>
